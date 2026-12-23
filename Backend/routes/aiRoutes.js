@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { getChatHistory, chatAI, clearChatHistory, summarizeNote } = require('../controllers/aiController');
+const { getChatHistory, chatAI, clearChatHistory, askNotes, summarizeNote } = require('../controllers/aiController');
 const { protect } = require('../middleware/authMiddleware');
 
 router.route('/chat/:noteId')
@@ -9,5 +9,6 @@ router.route('/chat/:noteId')
     .delete(protect, clearChatHistory);
 
 router.post('/summarize', protect, summarizeNote);
+router.post('/ask', protect, askNotes);
 
 module.exports = router;

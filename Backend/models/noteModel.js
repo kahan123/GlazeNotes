@@ -26,10 +26,6 @@ const noteSchema = mongoose.Schema({
         type: Boolean,
         default: false
     },
-    embedding: {
-        type: [Number],
-        default: []
-    },
     isPublic: {
         type: Boolean,
         default: false
@@ -43,6 +39,6 @@ const noteSchema = mongoose.Schema({
     timestamps: true
 });
 
-noteSchema.index({ title: 'text', content: 'text' });
+noteSchema.index({ user: 1, isPinned: -1, updatedAt: -1 });
 
 module.exports = mongoose.model('Note', noteSchema);

@@ -1,105 +1,33 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
-import Navbar from './components/Navbar';
-import Hero from './components/Hero';
-import Features from './components/Features';
-import About from './components/About';
-import NotesHome from './components/NotesHome';
-import NoteEditor from './components/NoteEditor';
-import AuthPage from './components/AuthPage';
-import Sidebar from './components/Sidebar';
-import PublicNote from './pages/PublicNote';
-import { NotesProvider, useNotes } from './context/NotesContext';
+import { lazy, Suspense } from 'react';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { useApp } from './state.jsx';
+import Landing from './ui/Landing.jsx';
+import Toasts from './ui/Toasts.jsx';
 
-const LandingPage = () => (
-  <>
-    <Navbar />
-    <main>
-      <Hero />
-      <Features />
-      <About />
-    </main>
-  </>
-);
+const Shell = lazy(() => import('./ui/Shell.jsx'));
+const Shelf = lazy(() => import('./ui/Shelf.jsx'));
+const Editor = lazy(() => import('./ui/Editor.jsx'));
+const Auth = lazy(() => import('./ui/Auth.jsx'));
+const PublicNote = lazy(() => import('./ui/PublicNote.jsx'));
 
-const AppContent = () => {
-  const location = useLocation();
-  const isAppRoute = location.pathname.startsWith('/app') || location.pathname.startsWith('/note');
-  const { sidebarCollapsed, actionLoading, actionMessage } = useNotes();
+const Private = ({ children }) => (useApp().user ? children : <Navigate to="/auth" replace />);
 
-  const containerStyle = isAppRoute ? {
-    display: 'flex',
-    minHeight: '100vh',
-    width: '100vw',
-    position: 'relative',
-    background: 'var(--bg-dark)'
-  } : {
-    position: 'relative',
-    minHeight: '100vh',
-    overflow: 'hidden',
-    background: 'var(--bg-dark)'
-  };
-
+export default function App() {
   return (
-    <div className="app-container" style={containerStyle}>
-      {actionLoading && (
-        <div className="loading-overlay">
-          <div className="premium-spinner"></div>
-          <div className="loading-text">{actionMessage || 'Working...'}</div>
-        </div>
-      )}
-
-
-
-      {/* Show Collapsible Left Sidebar for App Routes */}
-      {isAppRoute && <Sidebar />}
-
-      {/* Main Content Pane */}
-      <div 
-        className="main-pane"
-        style={{
-          flex: 1,
-          marginLeft: isAppRoute ? (sidebarCollapsed ? '80px' : '280px') : '0',
-          transition: 'all 0.35s cubic-bezier(0.4, 0, 0.2, 1)',
-          minHeight: '100vh',
-          display: 'flex',
-          flexDirection: 'column',
-          width: '100%',
-          overflowX: 'hidden'
-        }}
-      >
-        {/* Show Landing Navbar only on Landing Pages (not auth, app, or public note) */}
-        {!isAppRoute && !location.pathname.startsWith('/auth') && !location.pathname.startsWith('/public') && <Navbar />}
-
+    <>
+      <Suspense fallback={<div className="wait" role="status"><i /><span className="sr">Loading</span></div>}>
         <Routes>
-          <Route path="/" element={<LandingPage />} />
-          <Route path="/auth" element={<AuthPage />} />
-          <Route path="/app" element={<NotesHome />} />
-          <Route path="/note/:id" element={<NoteEditor />} />
+          <Route path="/" element={<Landing />} />
+          <Route path="/auth" element={<Auth />} />
           <Route path="/public/:id" element={<PublicNote />} />
+          <Route element={<Private><Shell /></Private>}>
+            <Route path="/app" element={<Shelf />} />
+            <Route path="/note/:id" element={<Editor />} />
+          </Route>
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      </div>
-
-      <style>{`
-        @media (max-width: 768px) {
-          .main-pane {
-            margin-left: 0 !important;
-            padding-top: 60px !important;
-          }
-        }
-      `}</style>
-    </div>
-  );
-};
-
-function App() {
-  return (
-    <Router>
-      <NotesProvider>
-        <AppContent />
-      </NotesProvider>
-    </Router>
+      </Suspense>
+      <Toasts />
+    </>
   );
 }
-
-export default App;
