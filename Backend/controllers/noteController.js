@@ -2,8 +2,7 @@ const Note = require('../models/noteModel');
 const Folder = require('../models/folderModel');
 const Chat = require('../models/chatModel');
 const { bad, isId, noteFields } = require('../lib/clean');
-const { rank } = require('../lib/local/search.js');
-const { tagsFor } = require('../lib/local/assistant.js');
+const engine = require('../lib/engine');
 
 const own = async (req) => {
     const note = isId(req.params.id) && (await Note.findOne({ _id: req.params.id, user: req.user.id }));
@@ -32,7 +31,7 @@ const updateNote = async (req, res) => {
     const note = await own(req), f = noteFields(req.body); await checkFolder(f, req);
     note.set(f);
     // suggest tags once, when a note has none. What people set themselves is never replaced.
-    if (f.content && !note.tags.length) note.tags = tagsFor(note);
+    if (f.content && !note.tags.length) note.tags = (await engine()).tagsFor(note);
     // pinning or moving a note isn't editing it
     await note.save({ timestamps: f.content !== undefined || f.title !== undefined });
     res.json(note);
@@ -46,6 +45,7 @@ const searchNotes = async (req, res) => {
     const q = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 300) : '';
     if (!q) return res.json({ results: [], searchType: 'none' });
     const notes = await Note.find({ user: req.user.id }).select('-embedding').lean();
+    const { rank } = await engine();
     res.json({ results: rank(q, notes).slice(0, 60).map(({ note, score }) => ({ ...note, content: undefined, similarityScore: score })), searchType: 'local' });
 };
 module.exports = { getNotes, getNote, getPublicNote, createNote, updateNote, deleteNote, searchNotes };
