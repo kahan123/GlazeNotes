@@ -6,7 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import { Search } from 'lucide-react';
 import { useApp } from '../state.jsx';
-import { hasServer } from '../lib/api.js';
+
 import { rank } from '../lib/search.js';
 import { seed } from '../lib/seed.js';
 import { answerFrom } from '../lib/assistant.js';
@@ -22,7 +22,7 @@ const ASKS = ['how hot should the water be?', 'gym plan', 'what stops a deadlock
 
 /** The front page is the product: a real shelf, searched by the same code the app uses. */
 export default function Landing() {
-  const { user, tryDemo } = useApp(), go = useNavigate();
+  const { user, tryDemo, accounts } = useApp(), go = useNavigate();
   const [q, setQ] = useState(''), root = useRef(), grid = useRef(), before = useRef(), touched = useRef(false);
   const shown = useMemo(() => { const r = q.trim().length > 2 ? rank(q, notes) : []; const top = new Set(r.map((x) => x.note._id)); return [...r, ...notes.filter((n) => !top.has(n._id)).map((note) => ({ note, score: 0, dim: r.length > 0 }))].slice(0, 8); }, [q]);
   const order = shown.map((s) => s.note._id + !!s.dim).join();
@@ -53,7 +53,7 @@ export default function Landing() {
   const ans = useMemo(() => answerFrom('what does durability mean?', notes), []);
   return (
     <div className="land" ref={root}>
-      <header className="land-top"><Link to="/" className="brand"><Mark />GlazeNotes</Link>{user ? <Link className="btn small" to="/app">Open my notes</Link> : hasServer ? <Link className="btn small plain" to="/auth">Sign in</Link> : null}</header>
+      <header className="land-top"><Link to="/" className="brand"><Mark />GlazeNotes</Link>{user ? <Link className="btn small" to="/app">Open my notes</Link> : accounts ? <Link className="btn small plain" to="/auth">Sign in</Link> : null}</header>
       <main>
         <section className="hero"><h1>Write it down. Ask for it back.</h1>
           <div className="hero-side"><p>GlazeNotes finds a note by what it’s about, not only by the words in it, and answers questions with a quote from your own writing.</p><button type="button" className="btn big" onClick={start}>{user ? 'Open my notes' : 'Try it, no account'}</button></div></section>

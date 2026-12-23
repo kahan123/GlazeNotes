@@ -3,14 +3,14 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { GoogleOAuthProvider, useGoogleLogin } from '@react-oauth/google';
 import gsap from 'gsap';
 import { useApp } from '../state.jsx';
-import api, { hasServer, why } from '../lib/api.js';
+import api, { why } from '../lib/api.js';
 import { drip, paint } from '../lib/glaze.js';
 import Mark from './Mark.jsx';
 
 const google = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
 export default function Auth() {
-  const { signIn, tryDemo } = useApp(), go = useNavigate(), [p] = useSearchParams();
+  const { signIn, tryDemo, accounts } = useApp(), go = useNavigate(), [p] = useSearchParams();
   const [fresh, setFresh] = useState(!!p.get('new')), [error, setError] = useState(''), [busy, setBusy] = useState(''), [show, setShow] = useState(false);
   const root = useRef();
   useEffect(() => { const c = gsap.context(() => gsap.timeline().from('.auth-card', { y: 60, autoAlpha: 0, duration: 0.8, ease: 'power4.out' }).from('.auth-card .drip', { scaleY: 0, duration: 1.4, ease: 'elastic.out(1,.6)' }, 0.3).from('.auth-card form > *', { y: 16, autoAlpha: 0, stagger: 0.05, duration: 0.45, ease: 'power3.out', clearProps: 'transform,opacity,visibility' }, 0.35), root); return () => c.revert(); }, []);
@@ -23,8 +23,8 @@ export default function Auth() {
     <main className="auth" ref={root}>
       <Link to="/" className="brand"><Mark />GlazeNotes</Link>
       <div className="auth-card" style={paint('#3E9C7C')}>
-        <div className="auth-top"><h1>{!hasServer ? 'Try it right here' : fresh ? 'Create your account' : 'Welcome back'}</h1><p>{hasServer ? 'Your notes follow you to every device.' : 'No account needed. Your notes stay in this browser.'}</p><svg className="drip" viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true"><path d={drip('welcome', 7)} /></svg></div>
-        {hasServer ? (
+        <div className="auth-top"><h1>{!accounts ? 'Try it right here' : fresh ? 'Create your account' : 'Welcome back'}</h1><p>{accounts ? 'Your notes follow you to every device.' : 'No account needed. Your notes stay in this browser.'}</p><svg className="drip" viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true"><path d={drip('welcome', 7)} /></svg></div>
+        {accounts ? (
           <form onSubmit={(e) => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); enter(fresh ? '/auth/register' : '/auth/login', f); }}>
             {fresh && <label>Name<input name="name" required autoComplete="name" maxLength={80} /></label>}
             <label>Email<input name="email" type="email" required autoComplete="email" /></label>

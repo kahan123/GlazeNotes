@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import api, { GUEST, session, why } from './lib/api.js';
+import api, { GUEST, serverUp, session, why } from './lib/api.js';
 
 const Ctx = createContext(null);
 // eslint-disable-next-line react-refresh/only-export-components
@@ -13,6 +13,8 @@ export function AppProvider({ children }) {
   const [status, setStatus] = useState('idle'); // idle, loading, ready, error
   const [problem, setProblem] = useState('');
   const [toasts, setToasts] = useState([]);
+  const [accounts, setAccounts] = useState(false);
+  useEffect(() => { serverUp().then(setAccounts); }, []);
   const [theme, setTheme] = useState(() => localStorage.getItem('glaze:theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
   const going = useRef(new Map()); // notes waiting to be deleted, still undoable
 
@@ -63,5 +65,5 @@ export function AppProvider({ children }) {
   const removeFolder = useCallback(async (id) => { try { await api.delete(`/folders/${id}`); setFolders((f) => f.filter((x) => x._id !== id)); setNotes((ns) => ns.map((n) => (n.folder === id ? { ...n, folder: null } : n))); } catch (err) { toast(why(err, 'The shelf wasn’t removed.')); } }, [toast]);
 
   const sorted = useMemo(() => [...notes].sort(newest), [notes]);
-  return <Ctx.Provider value={{ user, signIn, signOut, tryDemo, notes: sorted, folders, status, problem, refresh, patchLocal, patchNote, addNote, removeNote, addFolder, removeFolder, toast, toasts, drop, theme, setTheme }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ user, accounts, signIn, signOut, tryDemo, notes: sorted, folders, status, problem, refresh, patchLocal, patchNote, addNote, removeNote, addFolder, removeFolder, toast, toasts, drop, theme, setTheme }}>{children}</Ctx.Provider>;
 }

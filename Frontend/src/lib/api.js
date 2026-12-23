@@ -3,6 +3,8 @@ import demoAdapter from './demo.js';
 
 const base = import.meta.env.VITE_API_BASE_URL;
 export const hasServer = !!base;
+/** Is there a server with a working database behind it? Accounts are offered only then. */
+export const serverUp = () => (base ? fetch(`${base}/health`, { signal: AbortSignal.timeout(60000) }).then((r) => r.ok, () => false) : Promise.resolve(false));
 export const session = {
   get() { try { return JSON.parse(localStorage.getItem('user')); } catch { return null; } },
   set(u) { if (u) localStorage.setItem('user', JSON.stringify(u)); else localStorage.removeItem('user'); },

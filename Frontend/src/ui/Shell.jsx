@@ -3,14 +3,14 @@ import { Link, NavLink, Outlet, useNavigate, useSearchParams, useLocation } from
 import { Menu, Moon, Plus, Search, Sun, X } from 'lucide-react';
 import gsap from 'gsap';
 import { useApp } from '../state.jsx';
-import { hasServer } from '../lib/api.js';
+
 import { resetDemo } from '../lib/demo.js';
 import { GLAZES, BARE } from '../lib/glaze.js';
 import Palette from './Palette.jsx';
 import Mark from './Mark.jsx';
 
 export default function Shell() {
-  const { user, signOut, notes, folders, addFolder, removeFolder, patchNote, addNote, theme, setTheme, toast, refresh } = useApp();
+  const { user, accounts, signOut, notes, folders, addFolder, removeFolder, patchNote, addNote, theme, setTheme, toast, refresh } = useApp();
   const [open, setOpen] = useState(false), [finder, setFinder] = useState(false), [making, setMaking] = useState(false), [over, setOver] = useState(null);
   const [q] = useSearchParams(), go = useNavigate(), at = useLocation(), side = useRef();
   const shelf = at.pathname === '/app' ? q.get('shelf') : null;
@@ -58,7 +58,7 @@ export default function Shell() {
           {making ? <NewShelf done={() => setMaking(false)} add={addFolder} /> : <button type="button" className="link" onClick={() => setMaking(true)}><Plus size={15} />Add a shelf</button>}
         </nav>
         <div className="side-end">
-          {user.demo && <div className="demo-note"><p>You’re trying GlazeNotes. Everything stays in this browser.</p><button type="button" className="link" onClick={() => { resetDemo(); refresh(); go('/app'); toast('The demo is back to how it started'); }}>Start over</button>{hasServer && <Link to="/auth?new=1" className="link">Create an account</Link>}</div>}
+          {user.demo && <div className="demo-note"><p>You’re trying GlazeNotes. Everything stays in this browser.</p><button type="button" className="link" onClick={() => { resetDemo(); refresh(); go('/app'); toast('The demo is back to how it started'); }}>Start over</button>{accounts && <Link to="/auth?new=1" className="link">Create an account</Link>}</div>}
           <div className="who"><span>{user.name}</span>
             <button type="button" className="ico" aria-label={theme === 'dark' ? 'Switch to light' : 'Switch to dark'} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>{theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}</button>
             <button type="button" className="link" onClick={() => { signOut(); go('/'); }}>{user.demo ? 'Leave' : 'Sign out'}</button></div>
