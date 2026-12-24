@@ -1,53 +1,53 @@
 # GlazeNotes
 
-Notes you can ask. Find a note by what it is about, and get answers quoted from your own writing.
+Notes you can ask. Search by what a note means, and let GlazeAI answer from your own writing.
 
-**Try it:** https://glazenotes-app.vercel.app (no account needed; the demo runs entirely in your browser)
+**Try it:** https://glazenotes-app.vercel.app ("Look around first" opens it with sample notes, no account needed)
 
 ## What it does
 
-- **Search by meaning.** Ranking is BM25 over title, tags and body with stemming, typo tolerance and a map of related ideas, so "gym" finds the note about squats. Results appear as you type, without a request.
-- **Ask your notes.** The best passages are found first, then a model may only answer from those, with a numbered link to each source. Without an AI key the same question returns the passages word for word.
-- **A block editor.** Headings, lists, checklists, code and tables with `/`. Every note saves by itself, also when you leave in the middle of a word.
-- **An assistant per note.** Summaries, tasks, a quiz, or any question. The conversation is kept with the note.
-- **Shelves.** Give a subject a colour and drag notes onto it.
-- **Share and leave.** A public link per note. Copies as Word, PDF, Markdown or plain text.
-- **Keyboard.** `N` new note, `Ctrl K` jump anywhere, `Ctrl S` save now. Light and dark, phone to desktop, reduced motion respected.
+- **Accounts.** Email and password, Google, or a guest who can keep their notes by signing up later.
+- **Search by meaning.** "Exercise" finds the note about squats. Word matches count too.
+- **GlazeAI on every note.** Ask, summarise, quiz yourself. Answers appear while they are written, and the conversation stays with the note.
+- **Ask all your notes.** The answer shows which notes it came from, and each source opens that note.
+- **Rewrite a selection.** Improve, shorten, expand, translate, make a list. Compare first, then replace or put below.
+- **A block editor.** Headings, lists, checklists, code and tables with `/`. Saves by itself.
+- **Workspaces, tags, bookmarks and a bin** you can undo from.
+- **Share and export.** A public link per note, or Word, PDF, Markdown and text.
+- **Ctrl K** goes anywhere. Light and dark, phone to desktop.
 
 ## How it is built
 
 | Part | What it is |
 | --- | --- |
-| `Frontend/` | React 19, Vite, BlockNote, GSAP (Flip for the moving shelf). Heavy screens are loaded on demand |
-| `Frontend/src/lib/search.js` | The ranking, passages and related notes. No dependencies |
-| `Frontend/src/lib/demo.js` | The whole API again, in the browser, for the demo. It plugs into axios as an adapter, so no screen knows the difference |
-| `Backend/` | Express 5, MongoDB (Mongoose), JWT |
-| `Backend/lib/ai.js` | Gemini or Groq, whichever key is set. No key or a failed call falls back to the local engine |
+| `Frontend/` | React 19, Vite, BlockNote, GSAP |
+| `Backend/` | Node, Express 5, PostgreSQL (Neon), JWT, bcrypt |
+| `Backend/lib/ai.js` | Gemini: streaming answers and embeddings, with a second model and key to fall back on |
+| `Backend/lib/find.js` | Search: word score plus embedding distance |
+| `Backend/lib/engine.js` | A small engine that answers from your notes when no AI key is set |
 
 ```
-question ─► passages() over your notes ─► model (only sees those passages) ─► answer with [1] [2]
-                      └────────────── no key, or it failed ─────────────────► the passages themselves
+question ─► embedding ─► closest notes ─► Gemini (sees only those notes) ─► answer, streamed, with [1] [2]
 ```
+
+**Why the search compares against the average.** Any two texts are a little alike (about 0.65), so a fixed limit lets unrelated notes through. A note counts as a match only when it stands clearly above the average of the others.
 
 ## Safety
 
-- Only named fields of the right type can be written; every query is limited to the signed-in person.
-- Shared notes are cleaned with DOMPurify, and replies are built as elements, never as HTML strings.
+- Every query is parameterised and limited to the signed-in person.
+- Shared notes are cleaned with DOMPurify. AI replies are built as elements, never as HTML strings.
 - Google tokens are accepted only if they were issued for this app.
 - Requests are limited per visitor, more strictly for sign-in and AI.
 
 ## Run it
 
 ```bash
-cd Backend  && npm install && cp .env.example .env && npm run dev   # needs MongoDB
-cd Frontend && npm install && npm run dev                           # works alone too, as the demo
+cd Backend  && npm install && cp .env.example .env && npm run dev   # without DATABASE_URL it uses a Postgres in memory
+cd Frontend && npm install && npm run dev
 ```
 
-Set `VITE_API_BASE_URL` (for example `http://localhost:5000/api`) in `Frontend/.env` to use the API.
-
 ```bash
-cd Frontend && npm test   # ranking, passages, tasks
-cd Backend  && npm test   # the API against a throwaway local database
+cd Backend && npm test   # the whole API against a throwaway Postgres
 ```
 
 Made by [Kahan Sanghani](https://kahan-sanghani.me).
