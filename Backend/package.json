@@ -1,7 +1,7 @@
 {
-  "name": "backend",
+  "name": "glazenotes-api",
   "version": "1.0.0",
-  "description": "",
+  "description": "Accounts, notes, search by meaning and GlazeAI",
   "main": "server.js",
   "scripts": {
     "test": "node --test tests/api.test.js",
@@ -19,9 +19,10 @@
     "express": "^5.1.0",
     "express-rate-limit": "^8.5.1",
     "jsonwebtoken": "^9.0.2",
-    "mongoose": "^9.0.0"
+    "pg": "^8.16.0"
   },
   "devDependencies": {
-    "nodemon": "^3.1.14"
+    "nodemon": "^3.1.14",
+    "@electric-sql/pglite": "^0.3.0"
   }
 }

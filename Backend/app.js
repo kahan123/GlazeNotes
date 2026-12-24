@@ -15,7 +15,7 @@ const limit = (windowMs, max, message) => rateLimit({ windowMs, limit: max, stan
 app.get('/', (req, res) => res.json({ name: 'GlazeNotes API', ok: true }));
 app.use('/api', limit(15 * 60e3, 900, 'Too many requests. Try again in a few minutes.'));
 app.use('/api', (req, res, next) => connect().then(() => next(), () => res.status(503).json({ message: 'The database isn’t answering. Try again in a minute.' })));
-app.get('/api/health', (req, res) => res.json({ ok: true }));
+app.get('/api/health', (req, res) => res.json({ ok: true, ai: require('./lib/ai').available() }));
 app.use('/api/auth', limit(60e3, 12, 'Too many tries. Wait a minute, then try again.'), require('./routes/authRoutes'));
 app.use('/api/notes', require('./routes/noteRoutes'));
 app.use('/api/folders', require('./routes/folderRoutes'));

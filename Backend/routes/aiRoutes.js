@@ -1,14 +1,9 @@
-const express = require('express');
-const router = express.Router();
-const { getChatHistory, chatAI, clearChatHistory, askNotes, summarizeNote } = require('../controllers/aiController');
-const { protect } = require('../middleware/authMiddleware');
+const router = require('express').Router();
+const ai = require('../controllers/aiController');
 
-router.route('/chat/:noteId')
-    .get(protect, getChatHistory)
-    .post(protect, chatAI)
-    .delete(protect, clearChatHistory);
-
-router.post('/summarize', protect, summarizeNote);
-router.post('/ask', protect, askNotes);
-
+router.use(require('../middleware/authMiddleware').protect);
+router.route('/chat/:noteId').get(ai.getChatHistory).post(ai.chatAI).delete(ai.clearChatHistory);
+router.route('/ask').get(ai.askHistory).post(ai.askNotes).delete(ai.clearAsk);
+router.post('/write', ai.write);
+router.post('/suggest/:noteId', ai.suggest);
 module.exports = router;

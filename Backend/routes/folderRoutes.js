@@ -1,13 +1,7 @@
-const express = require('express');
-const router = express.Router();
-const { getFolders, createFolder, deleteFolder } = require('../controllers/folderController');
-const { protect } = require('../middleware/authMiddleware');
+const router = require('express').Router();
+const f = require('../controllers/folderController');
 
-router.route('/')
-    .get(protect, getFolders)
-    .post(protect, createFolder);
-
-router.route('/:id')
-    .delete(protect, deleteFolder);
-
+router.use(require('../middleware/authMiddleware').protect);
+router.route('/').get(f.getFolders).post(f.createFolder);
+router.route('/:id').put(f.updateFolder).delete(f.deleteFolder);
 module.exports = router;
