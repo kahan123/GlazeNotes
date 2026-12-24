@@ -16,7 +16,19 @@ async function refresh(notes, plain) {
     await Promise.all(old.map((n, i) => { n.embedding = lists[i]; return query('UPDATE notes SET embedding = $1, embedded_at = now() WHERE id = $2', [lists[i], n.id]); }));
 }
 
-exports.find = async (userId, q) => {
+/**
+ * Any two texts are a little alike (about 0.65 here), so the number itself says little. What counts is
+ * how far a note stands above the average of the others: real matches are 0.05 or more above it.
+ */
+const standsOut = (close, id) => {
+    const others = [...close].filter(([k]) => k !== id).map(([, v]) => v);
+    if (!others.length) return close.get(id) > 0.7 ? 0.7 : 0;
+    const above = close.get(id) - others.reduce((a, b) => a + b, 0) / others.length;
+    return above < 0.045 ? 0 : Math.min(1, 0.55 + (above - 0.04) * 6);
+};
+
+/** `loose` gives the closest notes even when none is a clear match: right for a question, wrong for a search box. */
+exports.find = async (userId, q, { loose = false, limit = 30 } = {}) => {
     const { rank, plain } = await engine();
     const notes = await query('SELECT * FROM notes WHERE user_id = $1 AND deleted_at IS NULL', [userId]);
     if (!notes.length) return { results: [], type: 'none' };
@@ -26,12 +38,10 @@ exports.find = async (userId, q) => {
         const [, asked] = await Promise.all([refresh(notes, plain), embed([q], 'RETRIEVAL_QUERY')]);
         if (asked) close = new Map(notes.filter((n) => n.embedding).map((n) => [n.id, cosine(asked[0], n.embedding)]));
     }
-    // Even unrelated texts are a little alike, so what counts is how far a note stands above the usual level.
-    const usual = close ? [...close.values()].sort((a, b) => a - b)[Math.floor(close.size / 2)] || 0 : 0;
-    const results = notes.map((n) => {
-        const w = Math.min(1, words.get(n.id) || 0), c = close?.get(n.id) || 0;
-        const meaning = close ? Math.max(0, Math.min(1, (c - Math.min(usual, 0.6)) / 0.22)) : 0;
-        return { ...n, score: Math.max(w, meaning * 0.95, w * 0.5 + meaning * 0.6) };
-    }).filter((n) => n.score > 0.3).sort((a, b) => b.score - a.score).slice(0, 30).map((n) => ({ ...n, score: Math.min(1, n.score) }));
-    return { results, type: close ? 'meaning' : 'words' };
+    const scored = notes.map((n) => {
+        const w = Math.min(1, words.get(n.id) || 0), m = close?.has(n.id) ? standsOut(close, n.id) : 0;
+        return { ...n, score: Math.max(w, m), near: (close?.get(n.id) || 0) + w * 0.3 };
+    });
+    const results = loose ? scored.sort((a, b) => b.near - a.near) : scored.filter((n) => n.score > 0.35).sort((a, b) => b.score - a.score);
+    return { results: results.slice(0, limit), type: close ? 'meaning' : 'words' };
 };

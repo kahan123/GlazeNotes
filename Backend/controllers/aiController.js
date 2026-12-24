@@ -67,8 +67,8 @@ exports.askNotes = async (req, res) => {
     if (!asked) throw bad('Write a question first.');
     const { plain, answerFrom } = await engine();
     const past = turns(await history(req.user.id, null)), last = past.filter((m) => m.role === 'user').at(-1)?.text || '';
-    const { results } = await find(req.user.id, asked.split(/\s+/).length < 5 ? `${last} ${asked}` : asked); // "and why?" needs the question before it
-    const use = results.slice(0, 6), src = (n) => ({ _id: n.id, title: n.title });
+    const { results } = await find(req.user.id, asked.split(/\s+/).length < 5 ? `${last} ${asked}` : asked, { loose: true, limit: 8 }); // "and why?" needs the question before it
+    const use = results, src = (n) => ({ _id: n.id, title: n.title });
     await talk(res, {
         system: `${VOICE}\nAnswer only from the numbered notes. After each claim write the number of its note like [1]. If the notes don't hold the answer, say so in one sentence and suggest what to write down.`,
         messages: [...past, { role: 'user', text: `${use.map((n, i) => `<note number="${i + 1}" title="${tidy(n.title)}" edited="${new Date(n.updated_at).toDateString()}">\n${plain(n.content).slice(0, 5000)}\n</note>`).join('\n') || '(no note fits this question)'}\n\nQuestion: ${asked}` }],

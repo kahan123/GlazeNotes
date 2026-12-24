@@ -2,14 +2,14 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/mark.svg" />
+    <link rel="icon" type="image/png" href="/logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>GlazeNotes</title>
-    <meta name="description" content="Notes you can ask. Find anything by what it means and get answers quoted from your own writing." />
+    <meta name="description" content="Notes with GlazeAI built in. Find anything by what it means, ask your notes a question, and see where the answer came from." />
     <meta property="og:title" content="GlazeNotes" />
-    <meta property="og:description" content="Write it down. Ask for it back." />
-    <meta name="theme-color" content="#e2e9e5" />
-    <script>document.documentElement.dataset.theme = localStorage.getItem('glaze:theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')</script>
+    <meta property="og:description" content="Capture thoughts before they fade. Ask for them back later." />
+    <meta name="theme-color" content="#121414" />
+    <script>if (localStorage.getItem('theme') === 'light') document.documentElement.classList.add('light-theme');</script>
   </head>
   <body>
     <div id="root"></div>

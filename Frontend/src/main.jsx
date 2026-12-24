@@ -1,10 +1,9 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter } from 'react-router-dom';
-import '@fontsource-variable/bricolage-grotesque';
-import '@fontsource-variable/instrument-sans';
-import './styles/app.css';
-import { AppProvider } from './state.jsx';
+import { GoogleOAuthProvider } from '@react-oauth/google';
+import '@fontsource-variable/manrope';
+import './app.css';
 import App from './App.jsx';
 
-createRoot(document.getElementById('root')).render(<StrictMode><BrowserRouter><AppProvider><App /></AppProvider></BrowserRouter></StrictMode>);
+const google = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+createRoot(document.getElementById('root')).render(<StrictMode>{google ? <GoogleOAuthProvider clientId={google}><App /></GoogleOAuthProvider> : <App />}</StrictMode>);

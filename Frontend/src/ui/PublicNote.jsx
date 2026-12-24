@@ -1,19 +1,17 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import DOMPurify from 'dompurify';
-import api, { why } from '../lib/api.js';
-import { drip, paint } from '../lib/glaze.js';
-import Mark from './Mark.jsx';
+import { api } from '../lib/api.js';
+import { Busy, Logo, when } from './bits.jsx';
 
-/** A shared note. What other people wrote is cleaned before it touches the page. */
 export default function PublicNote() {
   const { id } = useParams(), [note, setNote] = useState(null), [error, setError] = useState('');
-  useEffect(() => { api.get(`/notes/public/${id}`).then(({ data }) => { setNote(data); document.title = `${data.title}, GlazeNotes`; }).catch((e) => setError(why(e, 'This note is private or no longer exists.'))); return () => { document.title = 'GlazeNotes'; }; }, [id]);
-  const html = useMemo(() => (note ? DOMPurify.sanitize(note.content, { FORBID_TAGS: ['style', 'form', 'input', 'iframe'], FORBID_ATTR: ['style'] }) : ''), [note]);
+  useEffect(() => { api.get(`/notes/public/${id}`).then((n) => { setNote(n); document.title = `${n.title} | GlazeNotes`; }).catch((err) => setError(err.message)); }, [id]);
+  if (!note && !error) return <Busy text="Opening the note" />;
   return (
-    <main className="page public" style={paint('#3E9C7C')}>
-      <header className="band"><div className="band-row"><Link to="/" className="brand"><Mark />GlazeNotes</Link></div><h1>{note ? note.title : error ? 'You can’t open this one' : 'Opening the note'}</h1><svg className="drip" viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true"><path d={drip(id, 9)} /></svg></header>
-      <div className="desk"><section className="paper">{error ? <><p>{error}</p><Link className="btn" to="/">Go to GlazeNotes</Link></> : <div className="prose" dangerouslySetInnerHTML={{ __html: html }} />}</section></div>
+    <main className="public">
+      <header><Link to="/" className="brand"><Logo size={36} /><b>GlazeNotes</b></Link><Link className="btn" to="/auth?new=1">Write your own</Link></header>
+      {error ? <div className="empty panel"><h1>Nothing to see</h1><p>{error}</p></div> : <article className="panel"><h1>{note.title}</h1><p className="dim">{note.author}, {when(note.updatedAt).toLowerCase()}</p><div className="prose" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(note.content) }} /></article>}
     </main>
   );
 }

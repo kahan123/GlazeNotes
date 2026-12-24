@@ -1,33 +1,44 @@
 import { lazy, Suspense } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
-import { useApp } from './state.jsx';
+import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { AppProvider, useApp } from './state.jsx';
+import { Busy, Safe, Toasts } from './ui/bits.jsx';
 import Landing from './ui/Landing.jsx';
-import Toasts from './ui/Toasts.jsx';
+import Auth from './ui/Auth.jsx';
+import Shell from './ui/Shell.jsx';
+import Home from './ui/Home.jsx';
+import Ask from './ui/Ask.jsx';
+import Bin from './ui/Bin.jsx';
 
-const Shell = lazy(() => import('./ui/Shell.jsx'));
-const Shelf = lazy(() => import('./ui/Shelf.jsx'));
+// The editor is the heaviest part, so it loads when the first note opens.
 const Editor = lazy(() => import('./ui/Editor.jsx'));
-const Auth = lazy(() => import('./ui/Auth.jsx'));
 const PublicNote = lazy(() => import('./ui/PublicNote.jsx'));
 
-const Private = ({ children }) => (useApp().user ? children : <Navigate to="/auth" replace />);
+function Private({ children }) {
+  const { user } = useApp(), at = useLocation();
+  return user ? <Shell>{children}</Shell> : <Navigate to="/auth" state={{ from: at.pathname }} replace />;
+}
+const Lost = () => (
+  <main className="lost"><div className="panel"><h1>This page faded</h1><p>There is nothing at this address.</p><Link className="btn" to="/">Back to GlazeNotes</Link></div></main>
+);
 
 export default function App() {
   return (
-    <>
-      <Suspense fallback={<div className="wait" role="status"><i /><span className="sr">Loading</span></div>}>
-        <Routes>
-          <Route path="/" element={<Landing />} />
-          <Route path="/auth" element={<Auth />} />
-          <Route path="/public/:id" element={<PublicNote />} />
-          <Route element={<Private><Shell /></Private>}>
-            <Route path="/app" element={<Shelf />} />
-            <Route path="/note/:id" element={<Editor />} />
-          </Route>
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </Suspense>
-      <Toasts />
-    </>
+    <AppProvider>
+      <BrowserRouter>
+        <Safe><Suspense fallback={<Busy text="Opening" />}>
+          <Routes>
+            <Route path="/" element={<Landing />} />
+            <Route path="/auth" element={<Auth />} />
+            <Route path="/app" element={<Private><Home /></Private>} />
+            <Route path="/ask" element={<Private><Ask /></Private>} />
+            <Route path="/bin" element={<Private><Bin /></Private>} />
+            <Route path="/note/:id" element={<Private><Editor /></Private>} />
+            <Route path="/public/:id" element={<PublicNote />} />
+            <Route path="*" element={<Lost />} />
+          </Routes>
+        </Suspense></Safe>
+        <Toasts />
+      </BrowserRouter>
+    </AppProvider>
   );
 }
