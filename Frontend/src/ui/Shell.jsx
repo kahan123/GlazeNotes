@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import gsap from 'gsap';
 import { Bookmark, Check, ChevronLeft, ChevronRight, FileText, Folder, FolderPlus, Hash, LogOut, Menu, Moon, Pencil, Plus, Search, Sparkles, Sun, Trash2, UserRound, X } from 'lucide-react';
+import { BuiltBy } from './Maker.jsx';
 import { api, store } from '../lib/api.js';
 import { useApp } from '../state.jsx';
 import { Confirm, cx, Logo, Modal, still } from './bits.jsx';
@@ -101,6 +102,7 @@ export default function Shell({ children }) {
           <div className="side-head" />
           {item('/bin', Trash2, 'Bin')}
         </div>
+        <BuiltBy />
         <div className="side-foot">
           <button type="button" className="me" onClick={() => setProfile(true)}><img src={user.avatar} alt="" width="38" height="38" /><span><b>{user.name}</b><small>{user.isGuest ? 'Keep these notes' : user.email}</small></span></button>
           <button type="button" className="icon" onClick={theme} aria-label={light ? 'Dark theme' : 'Light theme'}>{light ? <Moon size={16} /> : <Sun size={16} />}</button>

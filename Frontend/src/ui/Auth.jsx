@@ -1,3 +1,4 @@
+import { BuiltBy } from './Maker.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useGoogleLogin } from '@react-oauth/google';
@@ -70,6 +71,7 @@ export default function Auth() {
           </div>
         </aside>
       </div>
+      <BuiltBy />
     </main>
   );
 }

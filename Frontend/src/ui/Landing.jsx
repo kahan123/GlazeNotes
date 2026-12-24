@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowUp, Bookmark, Check, FileText, Folder, Globe, Mail, Search, Sparkles } from 'lucide-react';
+import { ArrowUp, Bookmark, Check, FileText, Folder, Globe, Search, Sparkles } from 'lucide-react';
 import { api } from '../lib/api.js';
 import { useApp } from '../state.jsx';
 import { Busy, Logo, still } from './bits.jsx';
+import Maker from './Maker.jsx';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -99,7 +100,7 @@ export default function Landing() {
           <article className="panel"><h3>Take it anywhere</h3><p>Real Word, PDF, Markdown and text files, or a link anyone can read.</p><div className="demo files">{['PDF', 'DOCX', 'MD', 'TXT'].map((f) => <i key={f}>{f}</i>)}<span className="field"><Globe size={15} />glazenotes/public/launch</span></div></article>
         </div>
       </section>
-      <section className="maker" id="about"><div className="panel"><span className="face">KS</span><div><h2>Made by Kahan Sanghani</h2><p>Full stack developer in Rajkot. GlazeNotes runs on React, Express, Postgres and Gemini.</p><p className="row"><a className="btn soft" href="mailto:krishsangghani@gmail.com"><Mail size={15} />Write to me</a><a className="btn soft" href="https://www.kahan-sanghani.me">See my other work</a></p></div></div></section>
+      <Maker />
       <footer className="last"><h2>What’s on your mind?</h2><Link className="btn big" to={user ? '/app' : '/auth?new=1'}>Write it down<ArrowUp size={18} style={{ rotate: '45deg' }} /></Link></footer>
     </div>
   );
